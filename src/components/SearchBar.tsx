@@ -1,17 +1,15 @@
-import { useState } from "react";
+interface SearchBarProps {
+  value: string;
+  onChange: (text: string) => void;
+}
 
-function SearchBar() {
-  const [text, setText] = useState("");
-
+function SearchBar({ value, onChange }: SearchBarProps) {
   return (
-    <div>
-      <input
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Search by name or email"
-      />
-      <p>You typed: {text}</p>
-    </div>
+    <input
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder="Search by name or email"
+    />
   );
 }
 
