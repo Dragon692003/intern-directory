@@ -1,14 +1,31 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import type { Person } from "./DataTable";
 
 interface AddProfileFormProps {
-  onAdd: (name: string, email: string) => void;
+  onSave: (name: string, email: string) => void;
+  onCancel: () => void;
+  editingPerson: Person | null;
 }
 
-function AddProfileForm({ onAdd }: AddProfileFormProps) {
+function AddProfileForm({ onSave, onCancel, editingPerson }: AddProfileFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [nameError, setNameError] = useState("");
   const [emailError, setEmailError] = useState("");
+
+  useEffect(() => {
+    if (editingPerson) {
+      setName(editingPerson.name);
+      setEmail(editingPerson.email);
+    }
+  }, [editingPerson]);
+
+  const clearForm = () => {
+    setName("");
+    setEmail("");
+    setNameError("");
+    setEmailError("");
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,15 +47,19 @@ function AddProfileForm({ onAdd }: AddProfileFormProps) {
     }
 
     if (isValid) {
-      onAdd(name.trim(), email.trim());
-      setName("");
-      setEmail("");
+      onSave(name.trim(), email.trim());
+      clearForm();
     }
+  };
+
+  const handleCancel = () => {
+    clearForm();
+    onCancel();
   };
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>Add Profile</h2>
+      <h2>{editingPerson ? "Edit Profile" : "Add Profile"}</h2>
 
       <div>
         <input
@@ -58,7 +79,12 @@ function AddProfileForm({ onAdd }: AddProfileFormProps) {
         {emailError && <p style={{ color: "red" }}>{emailError}</p>}
       </div>
 
-      <button type="submit">Add</button>
+      <button type="submit">{editingPerson ? "Save Changes" : "Add"}</button>
+      {editingPerson && (
+        <button type="button" onClick={handleCancel}>
+          Cancel
+        </button>
+      )}
     </form>
   );
 }
